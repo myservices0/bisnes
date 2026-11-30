@@ -255,6 +255,30 @@
         .tt-receipt-panel input[type=text],.tt-receipt-panel input[type=email]{background:#0b1423;color:#fff;border:1px solid #435470;border-radius:9px;padding:12px;width:100%;margin:0 0 9px;}
         .tt-receipt-panel .tt-receipt-choice{display:flex;align-items:center;gap:10px;margin:17px 0 11px;cursor:pointer;}
         .tt-receipt-panel .tt-receipt-choice input{width:18px;height:18px;margin:0;accent-color:#4980df;flex-shrink:0;}
+        /* Owner D Deals: select a shirt, preview the discount, save or remove it. */
+        .tt-deals-launchbar {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:14px;margin:18px 0 16px;padding:18px;border-radius:14px;background:linear-gradient(110deg,#331a39,#161f32);border:1px solid #744b8d;}
+        .tt-deals-launch {display:inline-flex;gap:10px;align-items:center;background:#b72c72;border:1px solid #ec7eac;color:white;border-radius:10px;padding:13px 17px;cursor:pointer;font-weight:850;letter-spacing:.01em;}
+        .tt-deals-launch:hover,.tt-deals-launch[aria-expanded=true]{background:#d13e85;}
+        .tt-deals-launch .tt-deal-letter {background:#fff;color:#9c2364;}
+        .tt-deals-launchbar p {color:#e4cbe2;font-size:.84rem;line-height:1.5;flex:1;min-width:200px;}
+        .tt-deal-manager {background:#111c2d;border:1px solid #684776;border-radius:15px;margin-bottom:23px;padding:19px;}
+        .tt-deal-manager[hidden]{display:none!important;}
+        .tt-deal-fields {display:grid;grid-template-columns:minmax(160px,2fr) minmax(155px,1fr) minmax(110px,1fr);gap:13px;align-items:end;margin-top:15px;}
+        .tt-deal-fields label {display:block;font-size:.86rem;font-weight:750;color:#dce6fa;}
+        .tt-deal-fields label select,.tt-deal-fields label input {display:block;margin-top:7px!important;width:100%!important;min-height:44px;}
+        .tt-deal-product-preview {display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:14px;border:1px solid #3b4d6d;border-radius:12px;margin:15px 0;background:#0c1423;}
+        .tt-deal-product-preview img{width:105px;height:120px;object-fit:contain;border-radius:8px;background:#0a1120;}
+        .tt-deal-product-prices {flex:1;min-width:170px;line-height:1.8;}
+        .tt-deal-product-prices strong {display:block;font-size:1.05rem;color:#fff;}
+        .tt-deal-buttons {display:flex;gap:10px;flex-wrap:wrap;}
+        .tt-deal-buttons button {padding:12px 16px;border-radius:10px;cursor:pointer;font-weight:750;min-height:44px;}
+        .tt-deal-apply {background:#c2337d;border:1px solid #e477ad;color:white;}
+        .tt-deal-remove {background:#283b58;border:1px solid #536987;color:white;}
+        .tt-edit-deal {background:#462c51;border:1px solid #89629b;color:#ffe4f1;padding:9px 12px;border-radius:9px;font-weight:750;cursor:pointer;margin-top:10px;}
+        .tt-deal-status {color:#cde6fb;min-height:21px;font-size:.85rem;margin-top:13px;}
+        @media(max-width:780px){.tt-deal-fields{grid-template-columns:1fr 1fr}.tt-deal-fields label:first-child{grid-column:1/-1}}
+        @media(max-width:460px){.tt-deal-fields{grid-template-columns:1fr}.tt-deal-fields label:first-child{grid-column:auto}}
+
     </style>
 </head>
 <body>
@@ -350,6 +374,31 @@
             </section>
             <div id="owner-panel" class="owner-panel" style="display:none;">
                 <h3 style="margin-bottom:15px; color:var(--accent);">Owner Dashboard — Shop & Promotions</h3>
+                <div class="tt-deals-launchbar">
+                    <button type="button" class="tt-deals-launch" id="tt-deals-launch" aria-controls="tt-deal-manager" aria-expanded="false" onclick="toggleDealManager()"><span class="tt-deal-letter" aria-hidden="true">D</span> Manage Shirt Deals</button>
+                    <p>Click the D icon, pick an uploaded shirt, and set the discount. Shoppers see the sale price right on the shirt.</p>
+                </div>
+                <section class="tt-deal-manager" id="tt-deal-manager" aria-label="Manage shirt deals" hidden>
+                    <h4 style="margin:0 0 5px">Put a Shirt on Sale</h4>
+                    <p class="tt-form-help" style="margin:0">Choose an existing shirt and how much to take off. You can change or end its deal anytime.</p>
+                    <div class="tt-deal-fields">
+                        <label for="tt-deal-select-shirt">1. Choose a shirt
+                            <select id="tt-deal-select-shirt" onchange="onDealProductChange()"><option value="">Choose a shirt…</option></select>
+                        </label>
+                        <label for="tt-deal-discount-type">2. Discount type
+                            <select id="tt-deal-discount-type" onchange="updateDealManagerPreview()"><option value="percent">Percentage (%)</option><option value="fixed">Dollars ($)</option></select>
+                        </label>
+                        <label for="tt-deal-discount-value">3. How much off?
+                            <input id="tt-deal-discount-value" type="number" min="1" max="100" step="1" value="20" oninput="updateDealManagerPreview()">
+                        </label>
+                    </div>
+                    <div class="tt-deal-product-preview" id="tt-deal-product-preview" aria-live="polite"><span class="tt-subtle">Select a shirt to preview its discount.</span></div>
+                    <div class="tt-deal-buttons">
+                        <button type="button" class="tt-deal-apply" onclick="applySelectedDeal()">Save Deal</button>
+                        <button type="button" class="tt-deal-remove" onclick="removeSelectedDeal()">Remove Deal</button>
+                    </div>
+                    <p class="tt-deal-status" id="tt-deal-manager-status" role="status" aria-live="polite"></p>
+                </section>
                 <div class="admin-grid">
                     <div>
                         <h4 style="margin-bottom:10px;">Add New Item (Up to 2 Images)</h4>
@@ -417,7 +466,7 @@
                         <label><input type="checkbox" id="tt-owner-low-only" onchange="renderOwnerInventory()"> Low stock only (5 or fewer)</label>
                         <button type="button" onclick="exportOwnerInventory()">Export inventory CSV</button>
                     </div>
-                    <p class="tt-form-help">To put a shirt on sale, check the pink <strong>D</strong> beside that shirt, enter the percentage off, then click <strong>Save</strong>. Uncheck D and save to end the deal. The deal badge appears directly on that shirt, not in a separate Deals page.</p>
+                    <p class="tt-form-help">To put a shirt on sale, click <strong>D — Manage Shirt Deals</strong> at the top, select a shirt, choose <strong>% off</strong> or <strong>$ off</strong>, and click <strong>Save Deal</strong>. Or use <strong>Edit D Deal</strong> beside a shirt below. The discount badge appears directly on the product, not in a separate Deals page.</p>
                     <div id="tt-owner-inventory" class="tt-owner-inventory"></div>
                     <p id="tt-owner-save-status" role="status" class="tt-promo-status"></p>
                 </section>
@@ -917,8 +966,8 @@
             const deleteBtn = (currentUser === 'owner') ? `<button class="delete-shirt-btn" onclick="deleteShirt(event, ${s.id})">Delete</button>` : ``;
             const imgList = s.images && s.images.length > 0 ? s.images : [s.img || 'https://via.placeholder.com/300x300?text=No+Image'];
             const displayImg = imgList[0];
-            const rate = dealPercentForProduct(s);
-            const isDeal = rate > 0 && effectiveProductPrice(s) < Number(s.price);
+            const dealLabel = dealBadgeText(s);
+            const isDeal = !!dealLabel && effectiveProductPrice(s) < Number(s.price);
             const priceHTML = isDeal
                 ? `<span class="tt-deal-old">$${fmtMoney(s.price)}</span><span class="tt-deal-new">$${fmtMoney(effectiveProductPrice(s))}</span>`
                 : `$${fmtMoney(s.price)}`;
@@ -926,7 +975,7 @@
             return `
                 <div class="shirt-card ${outOfStock ? 'out-of-stock' : ''}" onclick="openProduct(${s.id})">
                     ${deleteBtn}
-                    ${isDeal ? `<span class="tt-deal-badge">${rate}% OFF</span>` : ''}
+                    ${isDeal ? `<span class="tt-deal-badge">${dealLabel}</span>` : ''}
                     <div class="stock-badge">${outOfStock ? 'SOLD OUT' : s.stock + ' Left'}</div>
                     <div class="shirt-img-container">
                         <img class="shirt-img" src="${displayImg}" alt="${s.name}" loading="lazy">
@@ -1157,45 +1206,30 @@
                 const stock = createField('Amount',p.stock,'number');
                 const button=document.createElement('button'); button.type='button'; button.className='tt-owner-save';button.textContent='Save';
                 fields.appendChild(button);card.appendChild(fields);
-                const dealRow=document.createElement('div'); dealRow.className='tt-owner-deal-row tt-owner-deal-existing';
-                const dealLabel=document.createElement('label');
-                const dealSwitch=document.createElement('input');dealSwitch.type='checkbox';dealSwitch.checked=!!p.onSale;
-                const letter=document.createElement('span'); letter.className='tt-deal-letter';letter.textContent='D';
-                dealLabel.append(dealSwitch,letter,document.createTextNode(' Deal on this shirt'));
-                const pctLabel=document.createElement('label');pctLabel.textContent='Percent off (%)';
-                const percentInput=document.createElement('input');percentInput.type='number';percentInput.min='1';percentInput.max='100';percentInput.step='1';
-                percentInput.value=String(dealPercentForProduct(p)||20);percentInput.disabled=!dealSwitch.checked;
-                pctLabel.append(percentInput);
-                const preview=document.createElement('div');preview.className='tt-deal-preview';
-                const showPreview=()=>{
-                    percentInput.disabled=!dealSwitch.checked;
-                    const percent=Number(percentInput.value),reg=Number(price.value);
-                    preview.textContent=dealSwitch.checked && Number.isInteger(percent) && percent>=1 && percent<=100 && reg>=0
-                        ? `${percent}% OFF — $${fmtMoney(reg)} → $${fmtMoney(Math.round(reg*(100-percent))/100)}`
-                        : dealSwitch.checked ? 'Enter a whole percent between 1 and 100.' : 'No deal — regular price.';
-                };
-                dealSwitch.onchange=showPreview;percentInput.oninput=showPreview;price.oninput=showPreview;showPreview();
-                dealRow.append(dealLabel,pctLabel,preview);card.appendChild(dealRow);
-                button.onclick=()=>saveOwnerProduct(p.id,name.value,price.value,stock.value,dealSwitch.checked,percentInput.value);
+                const dealCaption=document.createElement('div');dealCaption.className='tt-deal-preview';
+                const saleLabel=dealBadgeText(p);
+                dealCaption.textContent = saleLabel
+                    ? `${saleLabel} — regular $${fmtMoney(p.price)}, now $${fmtMoney(effectiveProductPrice(p))}`
+                    : 'Regular price — no D deal active.';
+                const editDeal=document.createElement('button');editDeal.type='button';
+                editDeal.className='tt-edit-deal';editDeal.textContent='🏷 Edit D Deal';
+                editDeal.onclick=()=>toggleDealManager(true,p.id);
+                card.append(dealCaption,editDeal);
+                button.onclick=()=>saveOwnerProduct(p.id,name.value,price.value,stock.value);
                 list.appendChild(card);
             }
         }
 
-        async function saveOwnerProduct(id, name, price, stock, onSale, percentText) {
+        async function saveOwnerProduct(id, name, price, stock) {
             if (currentUser !== 'owner') return;
             const status = document.getElementById('tt-owner-save-status');
             const item = storeShirts.find(p=>String(p.id)===String(id));
             const parsedPrice=Number(price), parsedStock=Number(stock);
             if (!item || !name.trim() || !Number.isFinite(parsedPrice) || parsedPrice<0 || !Number.isInteger(parsedStock) || parsedStock<0)
                 return status.textContent='Enter a name, a nonnegative price, and a whole-number Amount of shirts.';
-            const dealPercent = Number(percentText);
-            if (onSale && (!Number.isInteger(dealPercent) || dealPercent < 1 || dealPercent > 100))
-                return status.textContent='D requires a whole-number discount from 1% to 100%.';
-            const old = {name:item.name,price:item.price,stock:item.stock,onSale:item.onSale,dealPercent:item.dealPercent,salePrice:item.salePrice};
-            item.name=name.trim();item.price=parsedPrice;item.stock=parsedStock;
-            item.onSale=!!onSale;
-            item.dealPercent=onSale ? dealPercent : 0;
-            item.salePrice=onSale ? Math.round(parsedPrice*(100-dealPercent))/100 : parsedPrice;
+            const old = {...item};
+            item.name=name.trim(); item.price=parsedPrice; item.stock=parsedStock;
+            item.salePrice=effectiveProductPrice(item);
             const ok=await saveCloudStore();
             if (!ok) Object.assign(item,old);
             status.textContent=ok?'Saved product details.':'Save failed; changes reverted in this view.';
@@ -1214,7 +1248,130 @@
         }
 
         // Legacy discount manager replaced by the D + percent controls on each shirt.
-        function renderAdminDiscounts() { /* deals are edited in the owner inventory */ }
+        // Owner-only D Deal editor. Real authorization must be enforced on the database.
+        function renderAdminDiscounts() { renderDealManagerOptions(); }
+
+        function toggleDealManager(show, itemId) {
+            if (currentUser !== 'owner') return;
+            const panel=document.getElementById('tt-deal-manager');
+            const opened=typeof show==='boolean'?show:panel.hidden;
+            panel.hidden=!opened;
+            document.getElementById('tt-deals-launch').setAttribute('aria-expanded',String(opened));
+            if (opened) {
+                renderDealManagerOptions();
+                if (itemId !== undefined) {
+                    document.getElementById('tt-deal-select-shirt').value=String(itemId);
+                    onDealProductChange();
+                }
+                panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+            }
+        }
+
+        function renderDealManagerOptions() {
+            const select=document.getElementById('tt-deal-select-shirt');
+            if (!select) return;
+            const previous=select.value;
+            select.replaceChildren(new Option('Choose a shirt…',''));
+            for(const shirt of [...storeShirts].sort((a,b)=>String(a.name).localeCompare(String(b.name)))) {
+                const label=shirt.name+(shirt.onSale ? ' • On sale' : '');
+                select.add(new Option(label,String(shirt.id)));
+            }
+            select.value=storeShirts.some(s=>String(s.id)===previous)?previous:'';
+            updateDealManagerPreview();
+        }
+
+        function onDealProductChange() {
+            const select=document.getElementById('tt-deal-select-shirt');
+            const product=storeShirts.find(s=>String(s.id)===select.value);
+            const type=document.getElementById('tt-deal-discount-type');
+            const amount=document.getElementById('tt-deal-discount-value');
+            if(product) {
+                type.value=product.onSale && product.dealType==='fixed'?'fixed':'percent';
+                amount.value=type.value==='fixed' ? String(product.dealAmount??5) : String(dealPercentForProduct(product)||20);
+            } else {type.value='percent';amount.value='20';}
+            document.getElementById('tt-deal-manager-status').textContent='';
+            updateDealManagerPreview();
+        }
+
+        function dealBadgeText(shirt) {
+            if (!shirt?.onSale || !(effectiveProductPrice(shirt)<Number(shirt.price))) return '';
+            if (shirt.dealType==='fixed') return `$${fmtMoney(shirt.dealAmount)} OFF`;
+            const percent=dealPercentForProduct(shirt);
+            return percent>0?`${percent}% OFF`:'';
+        }
+
+        function calculateDealPrice(regular, type, amount) {
+            if (!Number.isFinite(regular) || regular<=0 || !Number.isFinite(amount) || amount<=0) return null;
+            if (type==='percent') {
+                if(!Number.isInteger(amount) || amount>100) return null;
+                return Math.round(regular*(100-amount))/100;
+            }
+            if(type==='fixed') {
+                if(amount>regular || Math.round(amount*100)!==amount*100 && Math.abs(Math.round(amount*100)-amount*100)>1e-8) return null;
+                return Math.max(0,Math.round((regular-amount)*100)/100);
+            }
+            return null;
+        }
+
+        function updateDealManagerPreview() {
+            const preview=document.getElementById('tt-deal-product-preview');
+            const selected=document.getElementById('tt-deal-select-shirt')?.value;
+            const type=document.getElementById('tt-deal-discount-type');
+            const input=document.getElementById('tt-deal-discount-value');
+            if (!preview || !type || !input) return;
+            const product=storeShirts.find(s=>String(s.id)===selected);
+            input.min=type.value==='percent'?'1':'0.01';
+            input.max=product && type.value==='fixed'?String(product.price):'100';
+            input.step=type.value==='percent'?'1':'0.01';
+            preview.replaceChildren();
+            if(!product){preview.textContent='Select a shirt to preview its discount.';return;}
+            const photo=safePhotoURL(productPhotos(product)[0]);
+            if(photo){const image=document.createElement('img');image.src=photo;image.alt=product.name+' — product preview';preview.appendChild(image);}
+            const data=document.createElement('div');data.className='tt-deal-product-prices';
+            const title=document.createElement('strong');title.textContent=product.name;
+            const typeAmount=Number(input.value);
+            const value=calculateDealPrice(Number(product.price),type.value,typeAmount);
+            const note=document.createElement('div');
+            if(value===null) note.textContent=type.value==='fixed'?'Enter an amount greater than $0 and no more than the regular price.':'Enter a whole percent from 1 to 100.';
+            else note.innerHTML=`<span class="tt-deal-old">$${fmtMoney(product.price)}</span> <span class="tt-deal-new">$${fmtMoney(value)}</span>`;
+            const detail=document.createElement('div');detail.className='tt-subtle';
+            detail.textContent=value===null?'Choose a valid discount to see the new price.':type.value==='percent'?`${typeAmount}% OFF • You save $${fmtMoney(Number(product.price)-value)} per shirt.`:`$${fmtMoney(typeAmount)} OFF per shirt.`;
+            const existing=document.createElement('div');existing.className='tt-subtle';
+            existing.textContent=product.onSale?`Currently on sale: ${dealBadgeText(product)} ($${fmtMoney(effectiveProductPrice(product))}).`:'Currently not on sale.';
+            data.append(title,note,detail,existing);preview.appendChild(data);
+        }
+
+        async function applySelectedDeal() {
+            if(currentUser!=='owner') return;
+            const selected=document.getElementById('tt-deal-select-shirt').value;
+            const product=storeShirts.find(s=>String(s.id)===selected);
+            const status=document.getElementById('tt-deal-manager-status');
+            if(!product) return status.textContent='Choose a shirt first.';
+            const type=document.getElementById('tt-deal-discount-type').value;
+            const amount=Number(document.getElementById('tt-deal-discount-value').value);
+            const sale=calculateDealPrice(Number(product.price),type,amount);
+            if(sale===null) return status.textContent='Please enter a valid discount amount.';
+            const previous={...product};
+            product.onSale=true;product.dealType=type;product.dealAmount=type==='fixed'?amount:0;
+            product.dealPercent=type==='percent'?amount:Math.round(100*(1-sale/Number(product.price)));
+            product.salePrice=sale;
+            if(!await saveCloudStore()) {Object.assign(product,previous);return status.textContent='Could not save this deal.';}
+            renderDealManagerOptions();
+            status.textContent=`Saved! ${product.name} is now ${type==='percent'?amount+'%':'$'+fmtMoney(amount)} off. New price: $${fmtMoney(sale)}.`;
+        }
+
+        async function removeSelectedDeal() {
+            if(currentUser!=='owner') return;
+            const selected=document.getElementById('tt-deal-select-shirt').value;
+            const product=storeShirts.find(s=>String(s.id)===selected);
+            const status=document.getElementById('tt-deal-manager-status');
+            if(!product) return status.textContent='Choose a shirt first.';
+            const previous={...product};
+            product.onSale=false;product.dealType='percent';product.dealAmount=0;product.dealPercent=0;product.salePrice=Number(product.price);
+            if(!await saveCloudStore()) {Object.assign(product,previous);return status.textContent='Could not remove the deal.';}
+            onDealProductChange();
+            status.textContent=`Deal removed from ${product.name}. The regular price is back.`;
+        }
 
         function escapeHtml(value) {
             return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -1398,9 +1555,9 @@
             updateCarouselView();
             
             const effectivePrice = effectiveProductPrice(shirt);
-            const rate = dealPercentForProduct(shirt);
-            if (rate && effectivePrice < Number(shirt.price)) {
-                document.getElementById('modal-price-container').innerHTML = `<span class="tt-deal-old">$${fmtMoney(shirt.price)}</span><span class="tt-deal-new" id="modal-shirt-price">$${fmtMoney(effectivePrice)}</span> <span class="tt-deal-badge" style="position:static;display:inline-block;vertical-align:middle;margin-left:8px">${rate}% OFF</span>`;
+            const dealLabel = dealBadgeText(shirt);
+            if (dealLabel && effectivePrice < Number(shirt.price)) {
+                document.getElementById('modal-price-container').innerHTML = `<span class="tt-deal-old">$${fmtMoney(shirt.price)}</span><span class="tt-deal-new" id="modal-shirt-price">$${fmtMoney(effectivePrice)}</span> <span class="tt-deal-badge" style="position:static;display:inline-block;vertical-align:middle;margin-left:8px">${dealLabel}</span>`;
             } else {
                 document.getElementById('modal-price-container').innerHTML = `$<span id="modal-shirt-price">${fmtMoney(shirt.price)}</span>`;
             }
@@ -1487,9 +1644,12 @@
         function dealPercentForProduct(shirt) {
             if (!shirt || !shirt.onSale) return 0;
             const regular = Number(shirt.price);
+            if (shirt.dealType==='fixed' && regular>0) {
+                const fixed=Number(shirt.dealAmount);
+                return Number.isFinite(fixed)&&fixed>0?Math.min(100,Math.max(1,Math.round(fixed/regular*100))):0;
+            }
             const configured = Number(shirt.dealPercent);
             if (Number.isInteger(configured) && configured >= 1 && configured <= 100) return configured;
-            // Older products may use an absolute salePrice; show their equivalent percent.
             const oldSale = Number(shirt.salePrice);
             if (regular > 0 && Number.isFinite(oldSale) && oldSale >= 0 && oldSale < regular)
                 return Math.min(100, Math.max(1, Math.round((1 - oldSale / regular) * 100)));
@@ -1499,6 +1659,10 @@
         function effectiveProductPrice(shirt) {
             const original = Math.max(0, Number(shirt?.price) || 0);
             if (!shirt?.onSale) return original;
+            if(shirt.dealType==='fixed') {
+                const amount=Number(shirt.dealAmount);
+                if(Number.isFinite(amount) && amount>0) return Math.max(0,Math.round((original-amount)*100)/100);
+            }
             const configured = Number(shirt.dealPercent);
             if (Number.isInteger(configured) && configured >= 1 && configured <= 100)
                 return Math.round(original * (100 - configured)) / 100;
