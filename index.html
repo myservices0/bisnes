@@ -62,7 +62,7 @@
         .btn-cart { background: var(--surface-light); border: 1px solid var(--border); } .btn-buy { background: var(--success); }
         
         .cart-item { display: flex; justify-content: space-between; align-items: center; background: var(--surface); padding: 15px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
-        .checkout-box { background: var(--surface); border: 1px solid var(--border); padding: 25px; border-radius: 8px; max-width: 500px; width: 100%; margin: 0 auto; }
+        .checkout-box { background: var(--surface); border: 1px solid var(--border); padding: 25px; border-radius: 8px; max-width: 680px; width: 100%; margin: 0 auto; }
         .checkout-box input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: #fff; padding: 12px; margin-bottom: 15px; border-radius: 4px; }
         .card-row { display: flex; gap: 15px; }
         
@@ -195,6 +195,36 @@
         .tt-store-toolbar .ghost-btn{border-radius:10px;padding:12px 14px;}
         @media(max-width:900px){.tt-store-toolbar{grid-template-columns:1fr 1fr;}.tt-store-toolbar input{grid-column:1/-1;}}
         @media(max-width:700px){.tt-header-main{align-items:stretch;}.tt-header-search{max-width:none}.tt-nav-wrap{align-items:flex-start;}.tt-header-meta{width:100%;}.tt-store-toolbar{grid-template-columns:1fr;}.tt-store-toolbar .ghost-btn{width:100%;}.nav-pills{width:100%;}}
+        /* Cart upgrade — uncropped front/back previews and a readable order summary */
+        .tt-cart-line { display:grid; grid-template-columns:minmax(220px, .92fr) minmax(220px,1fr); gap:22px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:19px; margin:0 0 16px; }
+        .tt-cart-gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:start; }
+        .tt-cart-image-btn { display:flex; flex-direction:column; gap:7px; width:100%; min-width:0; padding:8px; border:1px solid #3d4b64; border-radius:12px; color:#b9c7df; background:#0c1423; font-size:.78rem; cursor:zoom-in; text-align:center; }
+        .tt-cart-image-btn img { display:block; object-fit:contain; object-position:center; width:100%; height:190px; max-width:100%; background:#09101b; border-radius:7px; }
+        .tt-cart-data { display:flex; flex-direction:column; gap:10px; justify-content:center; min-width:0; }
+        .tt-cart-name { font-weight:800; font-size:1.13rem; overflow-wrap:anywhere; }
+        .tt-cart-meta { color:#b4c3db; font-size:.9rem; }
+        .tt-cart-line-total { font-weight:800; font-size:1.15rem; }
+        .tt-cart-controls { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
+        .tt-cart-controls button, .tt-checkout-back { background:#21344f; color:#f3f7ff; border:1px solid #466080; border-radius:9px; padding:9px 13px; cursor:pointer; font-weight:700; }
+        .tt-cart-controls button.tt-remove { color:#ffb0b0; border-color:#80454a; background:#32202a; }
+        .tt-cart-controls button.tt-cart-single { background:var(--accent); border-color:#668adb; }
+        .tt-qty { padding:8px 12px; background:#0c1423; border:1px solid #3b4c64; border-radius:8px; min-width:34px; text-align:center; }
+        .tt-cart-totals { margin-top:19px; background:var(--surface); border:1px solid #405474; border-radius:15px; padding:22px; max-width:580px; margin-left:auto; }
+        .tt-money-row { display:flex; justify-content:space-between; gap:18px; align-items:center; margin:10px 0; }
+        .tt-money-row strong { font-size:1.28rem; }
+        .tt-subtle { color:#aabbd4; font-size:.84rem; line-height:1.5; }
+        .tt-checkout-items { display:grid; gap:12px; margin:18px 0; }
+        .tt-checkout-item { display:grid; grid-template-columns:100px minmax(0,1fr); gap:12px; padding:12px; border-radius:12px; background:#0d1624; border:1px solid #3b4b60; }
+        .tt-checkout-item .tt-cart-image-btn { padding:5px; }
+        .tt-checkout-item .tt-cart-image-btn img { height:96px; }
+        .tt-checkout-item-name { font-weight:750; overflow-wrap:anywhere; }
+        .tt-image-lightbox { max-width:min(940px,100%); width:100%; padding:20px; }
+        .tt-image-lightbox-frame { display:flex; align-items:center; justify-content:center; min-height:240px; background:#080d15; border-radius:12px; overflow:hidden; }
+        .tt-image-lightbox-frame img { width:100%; height:min(68vh,720px); object-fit:contain; }
+        .tt-image-lightbox-controls { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:14px; }
+        .tt-image-lightbox-controls button { padding:10px 18px; background:#273e62; border:1px solid #56749d; border-radius:8px; color:#fff; cursor:pointer; }
+        #product-quantity { background:#101724; border:1px solid #415575; color:#fff; border-radius:8px; padding:9px 12px; width:90px; font:inherit; }
+        @media(max-width:740px){.tt-cart-line {grid-template-columns:1fr}.tt-cart-image-btn img {height:160px}.tt-cart-totals{max-width:none}.tt-checkout-item{grid-template-columns:82px minmax(0,1fr)}.tt-checkout-item .tt-cart-image-btn img{height:78px}}
     </style>
 </head>
 <body>
@@ -385,19 +415,28 @@
 
         <!-- Cart View -->
         <div id="view-cart" class="view">
-            <h2>Your Cart</h2>
+            <div class="tt-section-title">
+                <div><h2>Your Cart</h2><p class="tt-subtle" style="margin-top:8px;">See the complete front and back of each shirt. Select a photo to enlarge it, or remove an item at any time.</p></div>
+                <button type="button" class="ghost-btn" onclick="goAllShirts()">Continue Shopping</button>
+            </div>
             <div id="cart-items" style="margin-top: 20px;"></div>
-            <div id="cart-footer" style="display:none; margin-top:20px; text-align:right;">
-                <h3 style="margin-bottom:15px;">Total: $<span id="cart-total-disp">0.00</span></h3>
-                <button onclick="startCheckoutFromCart()" class="btn-buy" style="width:100%; max-width:250px;">Proceed to Checkout</button>
+            <div id="cart-footer" class="tt-cart-totals" style="display:none;">
+                <div class="tt-money-row"><span>Items in cart</span><span id="cart-line-count">0</span></div>
+                <div class="tt-money-row"><strong>Cart total</strong><strong>$<span id="cart-total-disp">0.00</span></strong></div>
+                <p class="tt-subtle" style="margin-bottom:18px;">Includes all shirt items and selected quantities. Shipping and taxes, if applicable, are not yet calculated.</p>
+                <button type="button" onclick="startCheckoutFromCart()" class="btn-buy" style="width:100%;">Checkout with everything in cart</button>
             </div>
         </div>
 
         <!-- Checkout View -->
         <div id="view-checkout" class="view">
             <div class="checkout-box">
-                <h2 style="margin-bottom: 20px; text-align:center;">Secure Checkout</h2>
-                <div class="tt-checkout-notice" role="status">Checkout is in preview mode. No payment processor is connected. Do not enter card information. Payments must be connected securely before accepting orders.</div>
+                <h2 style="margin-bottom: 12px; text-align:center;">Review Your Order</h2>
+                <p id="tt-checkout-mode" class="tt-subtle" style="text-align:center; margin-bottom:15px;">Your selected items</p>
+                <div class="tt-checkout-notice" role="status">Checkout preview only — no payment processor is connected. Final shipping, taxes, discounts, inventory and payments require a secure checkout backend. Do not enter card information here.</div>
+                <div id="tt-checkout-items" class="tt-checkout-items" aria-label="Items in this checkout"></div>
+                <div class="tt-money-row"><span>Items subtotal</span><span>$<span id="tt-checkout-subtotal">0.00</span></span></div>
+                <div class="tt-money-row"><span>Promo discount (preview)</span><span>−$<span id="tt-checkout-discount">0.00</span></span></div>
                 
                 <div style="border-top:1px solid var(--border); margin:20px 0; padding-top:20px;">
                     <input type="text" id="promo-code" placeholder="Enter Promo Code">
@@ -416,6 +455,7 @@
                     <span>$<span id="checkout-total">0.00</span></span>
                 </div>
                 <button type="button" disabled class="btn-buy" style="width:100%; opacity:.6; cursor:not-allowed;">Payment setup required</button>
+                <button type="button" class="tt-checkout-back" onclick="leaveCheckout()" style="width:100%;margin-top:12px;">Back without buying</button>
             </div>
         </div>
 
@@ -478,9 +518,27 @@
                 <option value="Small">Small</option><option value="Medium">Medium</option>
                 <option value="Large">Large</option><option value="XL">XL</option><option value="XXL">XXL</option>
             </select>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:8px;">
+                <label for="product-quantity" style="font-size:.89rem;color:#c5d3e6;">Quantity</label>
+                <input type="number" id="product-quantity" value="1" min="1" max="99" step="1">
+            </div>
             <div class="btn-group">
                 <button class="btn-cart" onclick="addToCartFromModal()">Add to Cart</button>
                 <button class="btn-buy" onclick="buyNowFromModal()">Buy Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full-size image viewer for cart and checkout; no cropping -->
+    <div id="tt-cart-photo-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Full product photograph" onclick="if(event.target===this)closeModal('tt-cart-photo-modal')" style="z-index:2500;">
+        <div class="modal-content tt-image-lightbox">
+            <button type="button" class="modal-close" onclick="closeModal('tt-cart-photo-modal')" aria-label="Close image preview">&times;</button>
+            <h3 id="tt-photo-title" style="margin:0 32px 14px 0;text-align:left;"></h3>
+            <div class="tt-image-lightbox-frame"><img id="tt-photo-large" alt="Full product photograph"></div>
+            <div class="tt-image-lightbox-controls">
+                <button type="button" onclick="changeCartGalleryImage(-1)" aria-label="Previous image">❮</button>
+                <span id="tt-photo-count" class="tt-subtle" aria-live="polite">Front</span>
+                <button type="button" onclick="changeCartGalleryImage(1)" aria-label="Next image">❯</button>
             </div>
         </div>
     </div>
@@ -539,6 +597,12 @@
         let activeImageIndex = 0;
         let currentActiveShirtImages = [];
         let checkoutTotal = 0;
+        let checkoutMode = 'cart';
+        let checkoutReturnView = 'cart';
+        let checkoutItems = []; // independent snapshot: Buy Now does not change the cart
+        let ttGalleryImages = [];
+        let ttGalleryIndex = 0;
+        let ttGalleryTitle = '';
         let activeDiscountPct = 0;
         let confirmAction = null; 
         const DEFAULT_AVATAR = "image_2026-09-13_142534093.png";
@@ -699,7 +763,9 @@
 
 
         function ensureUserState() {
-            if(!users[currentUser].cart) users[currentUser].cart = [];
+            if(!Array.isArray(users[currentUser].cart)) users[currentUser].cart = [];
+            // Old cart entries had no quantity and are still supported.
+            users[currentUser].cart.forEach(line => { if (!Number.isInteger(Number(line.quantity)) || Number(line.quantity) < 1) line.quantity = 1; });
             if(!users[currentUser].orders) users[currentUser].orders = [];
             if(!users[currentUser].favorites) users[currentUser].favorites = [];
             if(!users[currentUser].avatar || users[currentUser].avatar === 'https://via.placeholder.com/80') users[currentUser].avatar = DEFAULT_AVATAR;
@@ -1104,9 +1170,9 @@
         }
 
         function promoEligibleSubtotal(promo) {
-            if (!users[currentUser] || !Array.isArray(users[currentUser].cart)) return 0;
-            return users[currentUser].cart.reduce((total, item) => total +
-                (promo.productId === 'all' || String(promo.productId) === String(item.id) ? item.price : 0), 0);
+            if (!Array.isArray(checkoutItems)) return 0;
+            return checkoutItems.reduce((total, item) => total +
+                (promo.productId === 'all' || String(promo.productId) === String(item.id) ? lineAmount(item) : 0), 0);
         }
 
         function calcPromoReduction(promo) {
@@ -1219,8 +1285,10 @@
             if(!shirt || shirt.stock <= 0) return;
             selectedShirtId = id;
             
-            currentActiveShirtImages = shirt.images && shirt.images.length > 0 ? shirt.images : [shirt.img || 'https://via.placeholder.com/300x300?text=No+Image'];
+            currentActiveShirtImages = productPhotos(shirt);
             activeImageIndex = 0;
+            document.getElementById('product-quantity').value = 1;
+            document.getElementById('product-quantity').max = Math.max(1, Number(shirt.stock) || 1);
 
             document.getElementById('modal-shirt-name').innerText = shirt.name;
             updateCarouselView();
@@ -1291,78 +1359,253 @@
 
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
+        // Photos are stored in the original cloud product record. Both faces are
+        // carried into cart lines and checkout previews without cropping.
+        function productPhotos(product) {
+            const photos = Array.isArray(product.images) ? product.images.filter(x => typeof x === 'string' && x.trim()) : [];
+            if (!photos.length && typeof product.img === 'string' && product.img.trim()) photos.push(product.img);
+            return photos;
+        }
+
+        function safePhotoURL(src) {
+            // Do not interpolate arbitrary executable URLs into HTML attributes.
+            const value = String(src || '').trim();
+            if (/^https?:\/\//i.test(value) || /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/i.test(value)) return value;
+            if (/^(?!\/|\.\.\/|\w+:)[a-zA-Z0-9_./() %-]+$/.test(value)) return value;
+            return '';
+        }
+
+        function fmtMoney(amount) {
+            return Number(Math.max(0, Number(amount) || 0)).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+        }
+
+        function lineAmount(line) {
+            const q = Math.max(1, Math.floor(Number(line.quantity) || 1));
+            return Math.max(0, Number(line.price) || 0) * q;
+        }
+
+        function cartSubtotal(lines) {
+            return (lines || []).reduce((sum, item) => sum + lineAmount(item), 0);
+        }
+
+        function getChosenQuantity(stock) {
+            const input = document.getElementById('product-quantity');
+            const qty = Number(input.value);
+            const available = Math.max(0, Math.floor(Number(stock) || 0));
+            if (!Number.isInteger(qty) || qty < 1 || qty > available) {
+                alert(`Choose a whole-number quantity from 1 to ${available}.`);
+                return null;
+            }
+            return qty;
+        }
+
+        function makeCartEntry(shirt, size, quantity) {
+            const price = Number(shirt.onSale ? shirt.salePrice : shirt.price);
+            if (!Number.isFinite(price) || price < 0) return null;
+            const photos = productPhotos(shirt);
+            return {id:shirt.id, name:shirt.name, size, price, quantity, images:photos,
+                img:photos[0] || '', cartId: String(Date.now()) + '-' + Math.random().toString(36).slice(2,10)};
+        }
+
         function addToCartFromModal() {
             const shirt = storeShirts.find(s => s.id === selectedShirtId);
+            if (!shirt) return;
+            const quantity = getChosenQuantity(shirt.stock);
+            if (quantity === null) return;
             const size = document.getElementById('size-select').value;
-            const effectivePrice = shirt.onSale ? shirt.salePrice : shirt.price;
-            let imgList = shirt.images && shirt.images.length > 0 ? shirt.images : [shirt.img];
-            users[currentUser].cart.push({ ...shirt, img: imgList[0], price: effectivePrice, size, cartId: Date.now() });
+            const line = makeCartEntry(shirt, size, quantity);
+            if (!line) return alert('This item does not have a valid price.');
+            const cart = users[currentUser].cart;
+            const existing = cart.find(p => String(p.id) === String(shirt.id) && p.size === size && Number(p.price) === Number(line.price));
+            if (existing) {
+                if (Number(existing.quantity || 1) + quantity > Number(shirt.stock)) return alert('That exceeds the available stock.');
+                existing.quantity = Number(existing.quantity || 1) + quantity;
+                existing.images = line.images;
+                existing.img = line.img;
+            } else cart.push(line);
             localStorage.setItem('tomboytuff_users', JSON.stringify(users));
             updateCartUI();
             closeModal('product-modal');
-            alert(shirt.name + " (" + size + ") added to cart!");
+            switchView('cart'); // show full photos and the updated total immediately
         }
 
         function buyNowFromModal() {
             const shirt = storeShirts.find(s => s.id === selectedShirtId);
-            const size = document.getElementById('size-select').value;
-            const effectivePrice = shirt.onSale ? shirt.salePrice : shirt.price;
-            let imgList = shirt.images && shirt.images.length > 0 ? shirt.images : [shirt.img];
-            users[currentUser].cart.push({ ...shirt, img: imgList[0], price: effectivePrice, size, cartId: Date.now() });
-            localStorage.setItem('tomboytuff_users', JSON.stringify(users));
-            updateCartUI();
+            if (!shirt) return;
+            const quantity = getChosenQuantity(shirt.stock);
+            if (quantity === null) return;
+            const line = makeCartEntry(shirt, document.getElementById('size-select').value, quantity);
+            if (!line) return alert('This item does not have a valid price.');
             closeModal('product-modal');
-            document.getElementById('confirm-msg').innerText = `Are you sure you want to buy the ${shirt.name} (${size})?`;
-            document.getElementById('confirm-modal').style.display = 'flex';
-            confirmAction = { yes: () => { closeModal('confirm-modal'); startCheckoutFromCart(); }, no: () => { closeModal('confirm-modal'); switchView('cart'); }};
+            startCheckout([line], 'single', 'store');
+            // Important: no cart.push() here. The rest of the cart stays intact.
         }
 
         function closeConfirm(isYes) {
-            if(isYes && confirmAction?.yes) confirmAction.yes();
-            if(!isYes && confirmAction?.no) confirmAction.no();
+            const action = confirmAction;
+            confirmAction = null;
+            closeModal('confirm-modal');
+            if (isYes && action?.yes) action.yes();
+            if (!isYes && action?.no) action.no();
+        }
+
+        function showPhotoGallery(product, imageIndex=0) {
+            const images = productPhotos(product).map(safePhotoURL).filter(Boolean);
+            if (!images.length) return;
+            ttGalleryImages = images;
+            ttGalleryIndex = Math.min(Math.max(0, imageIndex), images.length - 1);
+            ttGalleryTitle = String(product.name || 'Shirt');
+            updateCartGalleryImage();
+            document.getElementById('tt-cart-photo-modal').style.display = 'flex';
+        }
+
+        function openCartPhoto(lineIndex, photoIndex=0) {
+            const line = users[currentUser]?.cart?.[lineIndex];
+            if (line) showPhotoGallery(line, photoIndex);
+        }
+
+        function openCheckoutPhoto(lineIndex, photoIndex=0) {
+            const line = checkoutItems[lineIndex];
+            if (line) showPhotoGallery(line, photoIndex);
+        }
+
+        function updateCartGalleryImage() {
+            if (!ttGalleryImages.length) return;
+            const photo = document.getElementById('tt-photo-large');
+            photo.src = ttGalleryImages[ttGalleryIndex];
+            photo.alt = ttGalleryTitle + (ttGalleryIndex === 0 ? ' — front view' : ' — back view');
+            document.getElementById('tt-photo-title').textContent = ttGalleryTitle;
+            document.getElementById('tt-photo-count').textContent = (ttGalleryIndex === 0 ? 'Front' : 'Back') +
+                ` · Photo ${ttGalleryIndex + 1} of ${ttGalleryImages.length}`;
+        }
+
+        function changeCartGalleryImage(direction) {
+            if (!ttGalleryImages.length) return;
+            ttGalleryIndex = (ttGalleryIndex + direction + ttGalleryImages.length) % ttGalleryImages.length;
+            updateCartGalleryImage();
+        }
+
+        function cartPhotoButtons(item, idx) {
+            const photos = productPhotos(item);
+            if (!photos.length) return '<div class="tt-subtle">Image unavailable</div>';
+            return photos.slice(0,2).map((photo, photoIdx) => {
+                const src = safePhotoURL(photo);
+                if (!src) return '';
+                const label = photoIdx === 0 ? 'Front view' : 'Back view';
+                return `<button type="button" class="tt-cart-image-btn" onclick="openCartPhoto(${idx},${photoIdx})" aria-label="Enlarge ${label}">
+                    <img src="${escapeHtml(src)}" alt="${escapeHtml(item.name || 'Shirt')} — ${label}" loading="lazy"><span>${label} · Enlarge</span></button>`;
+            }).join('');
         }
 
         function updateCartUI() {
+            if (!users[currentUser]) return;
+            ensureUserState();
             const cart = users[currentUser].cart;
-            document.getElementById('cart-count').innerText = cart.length;
-            const headerCount = document.getElementById('cart-count-header'); if (headerCount) headerCount.innerText = cart.length;
+            const count = cart.reduce((sum,line)=>sum+Math.max(1,Math.floor(Number(line.quantity)||1)),0);
+            document.getElementById('cart-count').textContent = String(count);
+            const headerCount = document.getElementById('cart-count-header');
+            if (headerCount) headerCount.textContent = String(count);
             const container = document.getElementById('cart-items');
-            if (cart.length === 0) {
-                container.innerHTML = '<p style="color:var(--text-muted);">Your cart is empty.</p>';
+            if (!cart.length) {
+                container.innerHTML = '<div class="tt-empty-state">Your cart is empty. <button type="button" class="ghost-btn" onclick="goAllShirts()" style="margin-left:8px">Shop shirts</button></div>';
                 document.getElementById('cart-footer').style.display = 'none';
+                document.getElementById('cart-total-disp').textContent = '0.00';
                 return;
             }
-            let total = 0;
-            container.innerHTML = cart.map(item => {
-                total += item.price;
-                return `
-                <div class="cart-item">
-                    <div>
-                        <div style="font-weight:bold;">${item.name}</div>
-                        <div style="color:var(--text-muted); font-size:0.9rem;">Size: ${item.size} | $${item.price.toFixed(2)}</div>
+            container.innerHTML = cart.map((item, idx) => {
+                const quantity = Math.max(1,Math.floor(Number(item.quantity)||1));
+                return `<article class="tt-cart-line">
+                    <div class="tt-cart-gallery">${cartPhotoButtons(item,idx)}</div>
+                    <div class="tt-cart-data">
+                        <div class="tt-cart-name">${escapeHtml(item.name || 'Shirt')}</div>
+                        <div class="tt-cart-meta">Size: ${escapeHtml(item.size || 'Not selected')} · Each: $${fmtMoney(item.price)}</div>
+                        <div class="tt-cart-line-total">Item total: $${fmtMoney(lineAmount(item))}</div>
+                        <div class="tt-cart-controls" aria-label="Adjust ${escapeHtml(item.name || 'item')} quantity">
+                            <button type="button" onclick="changeCartQuantity(${idx},-1)" aria-label="Decrease quantity">−</button>
+                            <span class="tt-qty">${quantity}</span>
+                            <button type="button" onclick="changeCartQuantity(${idx},1)" aria-label="Increase quantity">+</button>
+                        </div>
+                        <div class="tt-cart-controls">
+                            <button type="button" class="tt-cart-single" onclick="buyCartItem(${idx})">Buy only this item</button>
+                            <button type="button" class="tt-remove" onclick="removeFromCart(${idx})">Remove from cart</button>
+                        </div>
                     </div>
-                    <button onclick="removeFromCart(${item.cartId})" style="background:none; border:none; color:var(--danger); cursor:pointer; font-weight:bold;">Remove</button>
-                </div>`;
+                </article>`;
             }).join('');
-            document.getElementById('cart-total-disp').innerText = total.toFixed(2);
+            document.getElementById('cart-total-disp').textContent = fmtMoney(cartSubtotal(cart));
+            document.getElementById('cart-line-count').textContent = `${count} item${count===1?'':'s'}`;
             document.getElementById('cart-footer').style.display = 'block';
         }
 
-        function removeFromCart(cartId) {
-            users[currentUser].cart = users[currentUser].cart.filter(c => c.cartId !== cartId);
+        function changeCartQuantity(index, difference) {
+            const line = users[currentUser]?.cart?.[index];
+            if (!line) return;
+            const next = Math.max(1, Number(line.quantity || 1) + difference);
+            const product = storeShirts.find(s => String(s.id) === String(line.id));
+            if (product && next > Number(product.stock)) return alert('That quantity exceeds the available stock.');
+            line.quantity = next;
             localStorage.setItem('tomboytuff_users', JSON.stringify(users));
             updateCartUI();
         }
 
+        function removeFromCart(index) {
+            if (!users[currentUser]?.cart?.[index]) return;
+            users[currentUser].cart.splice(index,1);
+            localStorage.setItem('tomboytuff_users', JSON.stringify(users));
+            updateCartUI();
+        }
+
+        function buyCartItem(index) {
+            const item = users[currentUser]?.cart?.[index];
+            if (!item) return;
+            startCheckout([item], 'single', 'cart');
+        }
+
         function startCheckoutFromCart() {
-            if(users[currentUser].cart.length === 0) return;
-            checkoutTotal = users[currentUser].cart.reduce((sum, item) => sum + item.price, 0);
+            const cart = users[currentUser]?.cart || [];
+            if (!cart.length) return;
+            startCheckout(cart, 'cart', 'cart');
+        }
+
+        function startCheckout(items, mode, returnView) {
+            if (!items || !items.length) return;
+            // Make a separate snapshot so single-item checkout never changes cart contents.
+            checkoutItems = items.map(item => ({...item, images:productPhotos(item), quantity:Math.max(1,Math.floor(Number(item.quantity)||1))}));
+            checkoutMode = mode;
+            checkoutReturnView = returnView;
+            checkoutTotal = cartSubtotal(checkoutItems);
             activeDiscountPct = 0;
             activePromoCode = null;
             document.getElementById('promo-code').value = '';
             document.getElementById('tos-checkbox').checked = false;
-            updateCheckoutTotalDisplay();
+            renderCheckoutSummary();
             switchView('checkout');
+        }
+
+        function renderCheckoutSummary() {
+            const container = document.getElementById('tt-checkout-items');
+            document.getElementById('tt-checkout-mode').textContent = checkoutMode === 'single'
+                ? 'Single-item checkout — your other cart items are not included.'
+                : 'Full cart checkout — all items listed below are included.';
+            container.innerHTML = checkoutItems.map((item,idx) => {
+                const src = safePhotoURL(productPhotos(item)[0]);
+                const pic = src ? `<button type="button" class="tt-cart-image-btn" onclick="openCheckoutPhoto(${idx},0)" aria-label="Enlarge product image"><img src="${escapeHtml(src)}" alt="${escapeHtml(item.name)} front view"></button>` : '<span class="tt-subtle">No image</span>';
+                return `<div class="tt-checkout-item">
+                    ${pic}
+                    <div><div class="tt-checkout-item-name">${escapeHtml(item.name || 'Shirt')}</div>
+                    <div class="tt-subtle">Size: ${escapeHtml(item.size || 'Not selected')} · Quantity: ${Math.max(1,Number(item.quantity)||1)}</div>
+                    <div class="tt-subtle">$${fmtMoney(item.price)} each</div>
+                    <strong>$${fmtMoney(lineAmount(item))}</strong>
+                    ${productPhotos(item).length > 1 ? `<div><button type="button" class="ghost-btn" style="margin-top:7px" onclick="openCheckoutPhoto(${idx},1)">View full back photo</button></div>` : ''}
+                    </div></div>`;
+            }).join('');
+            updateCheckoutTotalDisplay();
+        }
+
+        function leaveCheckout() {
+            checkoutItems = [];
+            activePromoCode = null;
+            switchView(checkoutReturnView);
         }
 
         function applyPromo() {
@@ -1376,20 +1619,21 @@
             if (calcPromoReduction(promo) <= 0) {
                 activePromoCode = null;
                 updateCheckoutTotalDisplay();
-                return alert('This code does not apply to the items in your cart.');
+                return alert('This code does not apply to the items in this checkout.');
             }
             activePromoCode = code;
             updateCheckoutTotalDisplay();
-            alert(`Preview: ${code} would save $${calcPromoReduction(promo).toFixed(2)}. A secure checkout is needed to confirm and count redemptions.`);
+            alert(`Preview: ${code} would save $${fmtMoney(calcPromoReduction(promo))}. A secure checkout is needed to confirm and count redemptions.`);
         }
 
         function updateCheckoutTotalDisplay() {
             let reduction = 0;
-            if (activePromoCode && Object.hasOwn(promoCodes, activePromoCode)) {
+            if (activePromoCode && Object.hasOwn(promoCodes, activePromoCode))
                 reduction = calcPromoReduction(promoCodes[activePromoCode]);
-            }
-            const total = Math.max(0, checkoutTotal - reduction);
-            document.getElementById('checkout-total').innerText = total.toFixed(2);
+            checkoutTotal = cartSubtotal(checkoutItems);
+            document.getElementById('tt-checkout-subtotal').textContent = fmtMoney(checkoutTotal);
+            document.getElementById('tt-checkout-discount').textContent = fmtMoney(reduction);
+            document.getElementById('checkout-total').textContent = fmtMoney(Math.max(0, checkoutTotal - reduction));
         }
 
         function processPayment() {
