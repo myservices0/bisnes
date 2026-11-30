@@ -124,6 +124,12 @@
         .tt-owner-product-fields {display:grid;grid-template-columns:minmax(120px,2fr) repeat(2,minmax(70px,1fr)) auto;gap:9px;align-items:end;}
         .tt-owner-product-fields label {font-size:.78rem;color:#b7c6d9;}
         .tt-owner-product-fields input {margin:5px 0 0;width:100%;}
+        .tt-owner-new-pricing {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:9px 0 13px;}
+        .tt-owner-new-pricing label {display:block;color:#dbe7fa;font-size:.86rem;font-weight:700;}
+        .tt-owner-new-pricing input {margin:7px 0 0; width:100%;}
+        .tt-promo-custom-limit {margin:10px 0 0;}
+        .tt-promo-custom-limit label {display:block; font-size:.83rem;color:#dbe7fa;font-weight:700;margin-bottom:7px;}
+        @media(max-width:420px) {.tt-owner-new-pricing {grid-template-columns:1fr;}}
         @media(max-width:680px) {.tt-owner-product-fields {grid-template-columns:1fr 1fr;} .tt-owner-product-fields label:first-child{grid-column:1/-1;}}
         @media(max-width:420px) { .tt-promo-row { grid-template-columns:1fr; } }
         @media(max-width:700px) { #auth-overlay { padding:12px; align-items:flex-start; } #auth-overlay .auth-card { grid-template-columns:1fr; max-width:460px; min-height:0; margin:auto; } .tt-auth-brand { padding:23px 24px; gap:17px; } .tt-auth-brand h2 { font-size:1.8rem; margin-bottom:6px; } .tt-auth-brand p { font-size:.85rem; } .tt-auth-brand-foot { display:none; } .tt-auth-main { padding:25px 23px 28px; } .tt-auth-tabs { margin-bottom:22px; } }
@@ -323,9 +329,16 @@
                 <div class="admin-grid">
                     <div>
                         <h4 style="margin-bottom:10px;">Add New Item (Up to 2 Images)</h4>
-                        <input type="text" id="shirt-name" placeholder="Item Name">
-                        <input type="number" id="shirt-price" placeholder="Price (e.g. 25)" value="25">
-                        <input type="number" id="shirt-stock" placeholder="Initial Stock" value="50">
+                        <label class="tt-auth-label" for="shirt-name">Shirt name</label>
+                        <input type="text" id="shirt-name" placeholder="Enter shirt name">
+                        <div class="tt-owner-new-pricing">
+                            <label for="shirt-price">Price ($)
+                                <input type="number" id="shirt-price" placeholder="e.g. 25.00" value="25.00" min="0" step="0.01" inputmode="decimal">
+                            </label>
+                            <label for="shirt-stock">Amount (number of shirts)
+                                <input type="number" id="shirt-stock" placeholder="e.g. 50" value="50" min="0" step="1" inputmode="numeric">
+                            </label>
+                        </div>
                         
                         <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:3px;">Image 1 (Front View - Required):</p>
                         <input type="file" id="shirt-file-1" accept="image/*" style="margin-bottom:8px; color:#fff;" onchange="previewFile(1)">
@@ -347,8 +360,16 @@
                             <div><label class="tt-auth-label" for="new-code-value">Amount off</label><input type="number" id="new-code-value" placeholder="e.g. 20" min="0.01" step="0.01"></div>
                         </div>
                         <label class="tt-auth-label" for="new-code-limit">How many customers can use this code?</label>
-                        <select id="new-code-limit" onchange="togglePromoLimit()"><option value="50">First 50 customers</option><option value="unlimited">Unlimited customers</option></select>
-                        <p class="tt-form-help" id="promo-limit-hint">Available to the first 50 unique customers who complete a purchase.</p>
+                        <select id="new-code-limit" onchange="togglePromoLimit()">
+                            <option value="50">First 50 customers</option>
+                            <option value="unlimited">Unlimited customers</option>
+                            <option value="custom">Custom number of customers</option>
+                        </select>
+                        <div class="tt-promo-custom-limit" id="tt-promo-custom-limit-fields" style="display:none;">
+                            <label for="new-code-custom-limit">Custom amount of customers</label>
+                            <input id="new-code-custom-limit" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="Enter how many customers (e.g. 75)">
+                        </div>
+                        <p class="tt-form-help" id="promo-limit-hint">Available to the first 50 customers who redeem the code at checkout.</p>
                         <label class="tt-auth-label" for="new-code-expiry">Expiration</label>
                         <select id="new-code-expiry" onchange="togglePromoExpiry()"><option value="days">Expire after chosen days</option><option value="unlimited">Never expire — until deleted</option></select>
                         <label class="tt-auth-label" for="new-code-days" id="new-code-days-label">How many days will this code stay active?</label>
@@ -983,11 +1004,17 @@
         }
 
         async function addShirt() {
-            const name = document.getElementById('shirt-name').value;
-            const price = parseFloat(document.getElementById('shirt-price').value) || 25.00;
-            const stock = parseInt(document.getElementById('shirt-stock').value) || 0;
-            
-            if(!name) return alert("Item name is required.");
+            const name = document.getElementById('shirt-name').value.trim();
+            const priceText = document.getElementById('shirt-price').value.trim();
+            const amountText = document.getElementById('shirt-stock').value.trim();
+            const price = Number(priceText);
+            const stock = Number(amountText);
+
+            if(!name) return alert("Shirt name is required.");
+            if (priceText === '' || !Number.isFinite(price) || price < 0 || Math.abs(Math.round(price * 100) - price * 100) > 0.000001)
+                return alert("Enter a valid shirt price with up to two decimal places.");
+            if (amountText === '' || !Number.isInteger(stock) || stock < 0)
+                return alert("Enter a whole-number Amount of shirts (0 or more).");
             if(!temporaryFile1) return alert("Please select at least Image 1 (Front View).");
 
             let imageUrls = [];
@@ -1054,12 +1081,12 @@
                 const createField = (label, val, type) => {
                     const wrap=document.createElement('label'); wrap.textContent=label;
                     const input=document.createElement('input'); input.type=type; input.value=val;
-                    if(type==='number'){input.min='0';input.step=label==='Stock'?'1':'0.01'}
+                    if(type==='number'){input.min='0';input.step=label==='Amount'?'1':'0.01'}
                     wrap.appendChild(input);fields.appendChild(wrap);return input;
                 };
                 const name = createField('Product name',p.name,'text');
-                const price = createField('Regular price',p.price,'number');
-                const stock = createField('Stock',p.stock,'number');
+                const price = createField('Price ($)',p.price,'number');
+                const stock = createField('Amount',p.stock,'number');
                 const button=document.createElement('button'); button.type='button'; button.className='tt-owner-save';button.textContent='Save';
                 button.onclick=()=>saveOwnerProduct(p.id,name.value,price.value,stock.value);
                 fields.appendChild(button);card.appendChild(fields);list.appendChild(card);
@@ -1072,7 +1099,7 @@
             const item = storeShirts.find(p=>String(p.id)===String(id));
             const parsedPrice=Number(price), parsedStock=Number(stock);
             if (!item || !name.trim() || !Number.isFinite(parsedPrice) || parsedPrice<0 || !Number.isInteger(parsedStock) || parsedStock<0)
-                return status.textContent='Enter a name, a nonnegative price, and a whole-number stock count.';
+                return status.textContent='Enter a name, a nonnegative price, and a whole-number Amount of shirts.';
             const old = {name:item.name,price:item.price,stock:item.stock};
             item.name=name.trim();item.price=parsedPrice;item.stock=parsedStock;
             if (item.onSale && Number(item.salePrice)>parsedPrice) item.salePrice=parsedPrice;
@@ -1144,10 +1171,19 @@
         }
 
         function togglePromoLimit() {
-            const capped = document.getElementById('new-code-limit').value === '50';
-            document.getElementById('promo-limit-hint').textContent = capped
-                ? 'Available to the first 50 unique customers who complete a purchase.'
-                : 'Available to unlimited customers until the code expires or you delete it.';
+            const selection = document.getElementById('new-code-limit').value;
+            const customFields = document.getElementById('tt-promo-custom-limit-fields');
+            const customInput = document.getElementById('new-code-custom-limit');
+            customFields.style.display = selection === 'custom' ? 'block' : 'none';
+            customInput.required = selection === 'custom';
+            const hint = document.getElementById('promo-limit-hint');
+            if (selection === '50') {
+                hint.textContent = 'First 50 customer redemptions. Expires according to your choice below.';
+            } else if (selection === 'unlimited') {
+                hint.textContent = 'No customer limit. Available until the code expires or you delete it.';
+            } else {
+                hint.textContent = 'Enter a custom number above (1–1,000,000 customers).';
+            }
         }
 
         function promoRemaining(promo) {
@@ -1191,7 +1227,15 @@
             const amount = Number(document.getElementById('new-code-value').value);
             const productId = document.getElementById('new-code-product').value;
             const expiryMode = document.getElementById('new-code-expiry').value;
-            const maxCustomers = document.getElementById('new-code-limit').value === '50' ? 50 : null;
+            const limitMode = document.getElementById('new-code-limit').value;
+            const customLimitText = document.getElementById('new-code-custom-limit').value.trim();
+            let maxCustomers = limitMode === '50' ? 50 : null;
+            if (limitMode === 'custom') {
+                const customLimit = Number(customLimitText);
+                if (!customLimitText || !Number.isInteger(customLimit) || customLimit < 1 || customLimit > 1000000)
+                    return status.textContent = 'Enter a whole number between 1 and 1,000,000 for the custom customer limit.';
+                maxCustomers = customLimit;
+            }
             if (!/^[A-Z0-9_-]{3,32}$/.test(code)) return status.textContent = 'Use 3–32 letters, numbers, - or _.';
             if (!(amount > 0) || !Number.isFinite(amount) || (type === 'percent' && amount > 100)) return status.textContent = 'Enter a valid discount (percentages max 100).';
             if (Object.hasOwn(promoCodes, code)) return status.textContent = 'That code already exists. Delete it first.';
@@ -1206,6 +1250,7 @@
             status.textContent = 'Promo saved. Secure backend authorization is still required before going live.';
             document.getElementById('new-code-name').value = '';
             document.getElementById('new-code-value').value = '';
+            document.getElementById('new-code-custom-limit').value = '';
             renderAdminCodes();
         }
 
